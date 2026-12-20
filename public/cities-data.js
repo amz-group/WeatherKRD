@@ -115,18 +115,74 @@ export function filterCities(items, query = '', region = 'all') {
   });
 }
 
-export function buildBatchUrl(cities, { includeHourly = false } = {}) {
+export const KURDISH_DAYS = [
+  'یەکشەممە',
+  'دووشەممە',
+  'سێشەممە',
+  'چوارشەممە',
+  'پێنجشەممە',
+  'هەینی',
+  'شەممە',
+];
+
+export function buildBatchUrl(
+  cities,
+  { includeHourly = false, includeDaily = false, forecastDays = 1 } = {}
+) {
   const lats = cities.map((c) => c.lat).join(',');
   const lons = cities.map((c) => c.lon).join(',');
+  const days = includeDaily ? Math.max(forecastDays, 7) : forecastDays;
   let url =
     'https://api.open-meteo.com/v1/forecast?latitude=' +
     lats +
     '&longitude=' +
     lons +
     '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m' +
-    '&wind_speed_unit=kmh&timezone=auto&forecast_days=1';
+    '&wind_speed_unit=kmh&timezone=auto&forecast_days=' +
+    days;
   if (includeHourly) {
     url += '&hourly=temperature_2m,weather_code';
   }
+  if (includeDaily) {
+    url +=
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max';
+  }
   return url;
+}
+
+export function formatWeeklyForecast(daily) {
+  if (!daily || !Array.isArray(daily.time) || !daily.time.length) return [];
+  const count = Math.min(daily.time.length, 7);
+  const raw = [];
+  for (let i = 0; i < count; i++) {
+    const dateStr = daily.time[i];
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const utcDay = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+    const dayLabel =
+      i === 0 ? 'ئەمڕۆ' : i === 1 ? 'سبەینێ' : KURDISH_DAYS[utcDay] || dateStr;
+    const min = Math.round(Number(daily.temperature_2m_min?.[i] ?? 0));
+    const max = Math.round(Number(daily.temperature_2m_max?.[i] ?? min));
+    raw.push({
+      date: dateStr,
+      shortDate: `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}`,
+      dayLabel,
+      isToday: i === 0,
+      weatherCode: Number(daily.weather_code?.[i] ?? 0),
+      min,
+      max,
+      precipProb: Math.round(Number(daily.precipitation_probability_max?.[i] ?? 0)),
+      windMax: Math.round(Number(daily.wind_speed_10m_max?.[i] ?? 0)),
+    });
+  }
+
+  const weekMin = Math.min(...raw.map((r) => r.min));
+  const weekMax = Math.max(...raw.map((r) => r.max));
+  const span = weekMax - weekMin;
+
+  return raw.map((item) => {
+    const rangeLeftPct = span > 0 ? Math.round(((item.min - weekMin) / span) * 100) : 15;
+    const rawWidth = span > 0 ? Math.round(((item.max - item.min) / span) * 100) : 70;
+    const rangeWidthPct = Math.max(12, Math.min(100 - rangeLeftPct, rawWidth));
+    return { ...item, rangeLeftPct, rangeWidthPct };
+  });
 }
