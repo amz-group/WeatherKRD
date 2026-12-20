@@ -12,9 +12,12 @@ const HOST = '0.0.0.0';
 const BLOCKED_PATHS = new Set([
   '/server.js',
   '/server.test.js',
+  '/cities.test.js',
   '/package.json',
   '/package-lock.json',
+  '/bun.lock',
   '/metadata.json',
+  '/vercel.json',
   '/README.md',
 ]);
 
@@ -23,6 +26,8 @@ app.use((req, res, next) => {
   if (
     BLOCKED_PATHS.has(normalized) ||
     normalized.startsWith('/node_modules') ||
+    normalized.startsWith('/scripts') ||
+    normalized.startsWith('/dist') ||
     normalized.startsWith('/.')
   ) {
     return res.status(404).end();
@@ -38,6 +43,7 @@ app.get('/', (_req, res) => {
 });
 
 export { app };
+export default app;
 
 if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
   app.listen(PORT, HOST, () => {

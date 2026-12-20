@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import http from 'node:http';
 import { app } from './server.js';
 
@@ -51,7 +52,27 @@ test('serves static app files and blocks internal server/config files', async ()
 
     const pkgJson = await request(server, '/package.json');
     assert.equal(pkgJson.status, 404);
+
+    const vercelCfgReq = await request(server, '/vercel.json');
+    assert.equal(vercelCfgReq.status, 404);
   } finally {
     await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+test('vercel.json and dist/ static build output are valid', () => {
+  const vercelCfg = JSON.parse(fs.readFileSync(new URL('./vercel.json', import.meta.url), 'utf8'));
+  assert.equal(vercelCfg.outputDirectory, 'dist');
+  assert.equal(vercelCfg.framework, null);
+
+  for (const file of [
+    './dist/index.html',
+    './dist/cities-data.js',
+    './dist/manifest.json',
+    './dist/7BE8D900-1AE3-4C76-9F29-1977CC98A496.png',
+    './dist/assets/aistudio/5d0587624f1a6a6f3c2b15929e8fd681_6ead3d0c.jpg',
+    './dist/assets/aistudio/Har_Kurdin_Har_Kurd_Abin_6dc5d1cc.m4a',
+  ]) {
+    assert.ok(fs.existsSync(new URL(file, import.meta.url)), `Missing built file ${file}`);
   }
 });
