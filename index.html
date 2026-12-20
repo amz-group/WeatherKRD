@@ -967,6 +967,162 @@ footer{
   .music-btn{bottom:14px;left:14px;padding:8px 13px;font-size:12.5px}
 }
 
+/* Launch Song Prompt Modal */
+.music-modal-backdrop{
+  position:fixed;
+  inset:0;
+  z-index:120;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:rgba(5,11,20,.62);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .28s var(--ease);
+}
+.music-modal-backdrop.open{
+  opacity:1;
+  pointer-events:auto;
+}
+.music-modal{
+  position:relative;
+  width:100%;
+  max-width:392px;
+  border-radius:22px;
+  padding:30px 26px 24px;
+  text-align:center;
+  background:rgba(8,16,26,.92);
+  backdrop-filter:blur(22px) saturate(145%);
+  -webkit-backdrop-filter:blur(22px) saturate(145%);
+  border:1px solid rgba(245,204,112,.55);
+  box-shadow:0 28px 64px rgba(2,6,14,.62), inset 0 1px 0 rgba(255,248,232,.2);
+  transform:translateY(12px) scale(.97);
+  transition:transform .28s var(--ease);
+}
+.music-modal-backdrop.open .music-modal{
+  transform:translateY(0) scale(1);
+}
+.music-modal::before{
+  content:'';
+  position:absolute;
+  top:0;
+  left:12%;
+  right:12%;
+  height:2px;
+  background:linear-gradient(90deg, transparent, var(--gold-bright), transparent);
+  pointer-events:none;
+}
+.music-modal-close{
+  position:absolute;
+  top:12px;
+  left:12px;
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.05);
+  color:var(--ink-soft);
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  transition:background .18s var(--ease), color .18s var(--ease), border-color .18s var(--ease);
+}
+.music-modal-close:hover{
+  background:rgba(255,255,255,.12);
+  border-color:rgba(245,204,112,.45);
+  color:var(--ink-white);
+}
+.music-modal-close:focus-visible{
+  outline:2px solid var(--gold-bright);
+  outline-offset:2px;
+}
+.music-modal-emblem{
+  width:56px;
+  height:56px;
+  margin:0 auto 16px;
+  border-radius:50%;
+  background:linear-gradient(145deg, rgba(245,204,112,.26), rgba(186,132,45,.34));
+  border:1px solid rgba(245,204,112,.68);
+  color:var(--gold-bright);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 8px 22px rgba(0,0,0,.32);
+}
+.music-modal-title{
+  font-size:23px;
+  font-weight:700;
+  color:var(--ink-white);
+  line-height:1.3;
+  margin-bottom:8px;
+}
+.music-modal-sub{
+  font-size:14px;
+  color:var(--ink-soft);
+  line-height:1.65;
+  margin-bottom:22px;
+}
+.music-modal-actions{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.music-modal-play{
+  width:100%;
+  min-height:46px;
+  padding:11px 20px;
+  border-radius:999px;
+  border:1px solid rgba(245,204,112,.72);
+  background:linear-gradient(180deg, #F3CA72 0%, #D49B3E 100%);
+  color:#141C24;
+  font-family:var(--font-ckb);
+  font-size:15px;
+  font-weight:700;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  box-shadow:0 8px 22px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,248,230,.6);
+  transition:transform .18s var(--ease), filter .18s var(--ease);
+}
+.music-modal-play:hover{
+  filter:brightness(1.06);
+  transform:translateY(-1px);
+}
+.music-modal-play:active{transform:translateY(0)}
+.music-modal-play:focus-visible{
+  outline:2px solid var(--gold-bright);
+  outline-offset:2px;
+}
+.music-modal-skip{
+  width:100%;
+  min-height:42px;
+  padding:9px 18px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.04);
+  color:var(--ink-soft);
+  font-family:var(--font-ckb);
+  font-size:14px;
+  font-weight:600;
+  cursor:pointer;
+  transition:background .18s var(--ease), color .18s var(--ease), border-color .18s var(--ease);
+}
+.music-modal-skip:hover{
+  background:rgba(255,255,255,.1);
+  border-color:rgba(255,255,255,.26);
+  color:var(--ink-white);
+}
+.music-modal-skip:focus-visible{
+  outline:2px solid var(--gold-bright);
+  outline-offset:2px;
+}
+
 @media(prefers-reduced-motion:reduce){
   *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
   html{scroll-behavior:auto}
@@ -1112,11 +1268,40 @@ footer{
 </main>
 
 <!-- Looping Background Music -->
-<audio id="bgMusic" src="/assets/aistudio/Har_Kurdin_Har_Kurd_Abin_6dc5d1cc.m4a" autoplay loop preload="auto" playsinline></audio>
+<audio id="bgMusic" src="/assets/aistudio/Har_Kurdin_Har_Kurd_Abin_6dc5d1cc.m4a" loop preload="auto" playsinline></audio>
 <button class="music-btn" id="musicBtn" type="button" aria-label="پەخشکردنی موزیک" aria-pressed="false" title="موزیک">
   <span class="music-ico" id="musicIco" aria-hidden="true"></span>
   <span class="music-txt" id="musicTxt">موزیک</span>
 </button>
+
+<!-- Launch Song Prompt -->
+<div class="music-modal-backdrop" id="musicPrompt" hidden>
+  <div class="music-modal" role="dialog" aria-modal="true" aria-labelledby="musicModalTitle">
+    <button class="music-modal-close" id="musicPromptClose" type="button" aria-label="داخستن">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+    <div class="music-modal-emblem" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 18V5l12-2v13"/>
+        <circle cx="6" cy="18" r="3"/>
+        <circle cx="18" cy="16" r="3"/>
+      </svg>
+    </div>
+    <h2 class="music-modal-title" id="musicModalTitle">گۆرانیەکە پێ بکە</h2>
+    <p class="music-modal-sub">بۆ ئەزموونێکی جوانتر لەگەڵ کەش و هەوای کوردستان</p>
+    <div class="music-modal-actions">
+      <button class="music-modal-play" id="musicPromptPlay" type="button">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <polygon points="6 4 20 12 6 20 6 4"/>
+        </svg>
+        <span>پێکردنی گۆرانیەکە</span>
+      </button>
+      <button class="music-modal-skip" id="musicPromptSkip" type="button">نەخێر</button>
+    </div>
+  </div>
+</div>
 
 <script type="module">
 import { CITIES, REGIONS, REGION_LABELS, filterCities, buildBatchUrl } from '/cities-data.js';
@@ -1351,14 +1536,16 @@ function initBgMusic(){
   const audio=document.getElementById('bgMusic');
   const btn=document.getElementById('musicBtn');
   const ico=document.getElementById('musicIco');
-  if(!audio||!btn||!ico)return;
+  const promptEl=document.getElementById('musicPrompt');
+  const promptPlay=document.getElementById('musicPromptPlay');
+  const promptSkip=document.getElementById('musicPromptSkip');
+  const promptClose=document.getElementById('musicPromptClose');
+  if(!audio||!btn||!ico)return{ showPrompt(){} };
 
   audio.loop=true;
   audio.volume=0.65;
 
   let userPaused=false;
-  let awaitingGesture=false;
-  let unlockBound=false;
 
   const iconPaused='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
   const iconPlaying='<span class="music-bars"><i></i><i></i><i></i></span>';
@@ -1366,68 +1553,69 @@ function initBgMusic(){
   function syncUi(){
     const playing=!audio.paused&&!audio.ended;
     btn.classList.toggle('is-playing',playing);
-    btn.classList.toggle('needs-unlock',!playing&&awaitingGesture&&!userPaused);
+    btn.classList.remove('needs-unlock');
     btn.setAttribute('aria-pressed',playing?'true':'false');
     btn.setAttribute('aria-label',playing?'وەستاندنی موزیک':'پەخشکردنی موزیک');
     ico.innerHTML=playing?iconPlaying:iconPaused;
   }
 
-  function onFirstGesture(e){
-    if(userPaused)return;
-    if(e&&e.target&&btn.contains(e.target))return;
-    attemptPlay(true);
+  function hidePrompt(){
+    if(!promptEl||promptEl.hidden)return;
+    promptEl.classList.remove('open');
+    setTimeout(()=>{ promptEl.hidden=true; }, 260);
   }
 
-  function bindUnlock(){
-    if(unlockBound)return;
-    unlockBound=true;
-    ['pointerdown','touchstart','click','keydown'].forEach(ev=>{
-      document.addEventListener(ev,onFirstGesture,{passive:true});
+  function showPrompt(){
+    if(!promptEl||!audio.paused)return;
+    promptEl.hidden=false;
+    requestAnimationFrame(()=>{
+      promptEl.classList.add('open');
+      promptPlay?.focus();
     });
   }
 
-  function unbindUnlock(){
-    if(!unlockBound)return;
-    unlockBound=false;
-    ['pointerdown','touchstart','click','keydown'].forEach(ev=>{
-      document.removeEventListener(ev,onFirstGesture);
-    });
-  }
-
-  function attemptPlay(fromGesture){
-    if(userPaused&&!fromGesture)return;
+  function startMusic(){
+    userPaused=false;
     try{
       const p=audio.play();
       if(p&&typeof p.then==='function'){
-        p.then(()=>{
-          awaitingGesture=false;
-          unbindUnlock();
-          syncUi();
-        }).catch(()=>{
-          awaitingGesture=true;
-          bindUnlock();
-          syncUi();
-        });
+        p.then(syncUi).catch(syncUi);
       }else{
-        awaitingGesture=false;
-        unbindUnlock();
         syncUi();
       }
     }catch(_err){
-      awaitingGesture=true;
-      bindUnlock();
       syncUi();
     }
   }
 
+  promptPlay?.addEventListener('click',()=>{
+    startMusic();
+    hidePrompt();
+  });
+
+  function dismissPrompt(){
+    userPaused=true;
+    hidePrompt();
+    syncUi();
+  }
+
+  promptSkip?.addEventListener('click', dismissPrompt);
+  promptClose?.addEventListener('click', dismissPrompt);
+  promptEl?.addEventListener('click',(e)=>{
+    if(e.target===promptEl)dismissPrompt();
+  });
+  document.addEventListener('keydown',(e)=>{
+    if(e.key==='Escape'&&promptEl&&!promptEl.hidden){
+      dismissPrompt();
+    }
+  });
+
   btn.addEventListener('click',()=>{
     if(audio.paused){
-      userPaused=false;
-      attemptPlay(true);
+      hidePrompt();
+      startMusic();
     }else{
       userPaused=true;
-      awaitingGesture=false;
-      unbindUnlock();
       audio.pause();
       syncUi();
     }
@@ -1438,21 +1626,22 @@ function initBgMusic(){
   audio.addEventListener('ended',()=>{
     if(userPaused)return;
     audio.currentTime=0;
-    attemptPlay(false);
+    startMusic();
   });
 
   syncUi();
-  attemptPlay(false);
+  return{ showPrompt };
 }
 
 (async function init(){
-  initBgMusic();
+  const music=initBgMusic();
   renderRegionTabs();
   document.getElementById('fIcon').innerHTML=weatherSvg('partly', 62);
   await load(false);
   const ldr=document.getElementById('loader');
   ldr.classList.add('out');
   setTimeout(()=>ldr.remove(),500);
+  music.showPrompt();
   setInterval(()=>load(true),10*60*1000);
   setInterval(updateTime,60*1000);
 })();
